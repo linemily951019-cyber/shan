@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>膳膳小幫手｜淡江大學膳食督導義務工作團</title>
+  <link rel="icon" type="image/png" href="images/shanshan-avatar.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,6 +22,7 @@
       --primary-soft: rgba(137, 164, 184, 0.15);
       --accent: #ECD189;
       --accent-text: #4A3F22;
+      --stamp-green: #6BA387;
       --stamp-red: #D98A8A;
       --text-main: #3A434A;
       --text-muted: #6C7A86;
@@ -38,6 +40,7 @@
       --primary-soft: rgba(110, 140, 163, 0.22);
       --accent: #D8BC73;
       --accent-text: #1E252B;
+      --stamp-green: #7AB898;
       --stamp-red: #E09999;
       --text-main: #E6ECF0;
       --text-muted: #9AA8B4;
@@ -79,6 +82,32 @@
     @keyframes micPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(217, 138, 138, 0.55); }
       50% { box-shadow: 0 0 0 10px rgba(217, 138, 138, 0); }
+    }
+
+    /* 膳膳輸入中動畫點點 */
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--primary);
+      display: inline-block;
+      animation: typingBounce 1.2s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+    @keyframes typingBounce {
+      0%, 80%, 100% {
+        transform: translateY(0);
+        opacity: 0.35;
+      }
+      40% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
     }
 
     a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
@@ -267,7 +296,7 @@
   <main class="flex-1 w-full max-w-5xl mx-auto md:p-6 flex min-h-0">
     <div class="w-full md:rounded-2xl md:border md:p-5 grid grid-cols-1 md:grid-cols-12 md:gap-5 h-full min-h-0 md:shadow-sm" style="background-color: var(--bg-paper); border-color: var(--border-line);">
 
-      <!-- 電腦版左欄：膳膳動態角色舞台（支援點擊/按鍵戳膳膳）+ 快速提問 -->
+      <!-- 電腦版左欄：膳膳動態角色舞台（支援點擊/按鍵戳膳膳）+ 雙頁籤動態快捷提問 -->
       <div class="hidden md:flex md:col-span-5 flex-col gap-4 h-full min-h-0">
         <div
           id="mascot-stage"
@@ -286,16 +315,23 @@
         </div>
 
         <div class="rounded-2xl border flex-1 flex flex-col overflow-hidden min-h-0" style="background-color: var(--bg-card); border-color: var(--border-line);">
-          <div class="px-4 py-2.5 text-xs font-bold border-b" style="background-color: var(--primary-soft); border-color: var(--border-line);">
-            💡 不知道從哪邊開始問？點擊直接發問
+          <div class="p-2 border-b flex items-center gap-2 flex-shrink-0" style="background-color: var(--primary-soft); border-color: var(--border-line);">
+            <button
+              type="button"
+              id="desktop-qtab-hot"
+              onclick="switchQuickTab('hot')"
+              aria-pressed="true"
+              class="flex-1 px-2 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap"
+            >🔥 <span id="quick-phase-tag">期末認證期</span></button>
+            <button
+              type="button"
+              id="desktop-qtab-common"
+              onclick="switchQuickTab('common')"
+              aria-pressed="false"
+              class="flex-1 px-2 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap"
+            >📌 常見問題</button>
           </div>
-          <div class="p-3 space-y-2 overflow-y-auto flex-1">
-            <button type="button" onclick="sendMessage(this.textContent)" class="w-full text-left text-xs px-3 py-2 rounded-xl border transition hover:translate-x-0.5" style="border-color: var(--border-line); background-color: var(--bg-paper);">我想加入膳督團，請問報名方式跟社費是多少？</button>
-            <button type="button" onclick="sendMessage(this.textContent)" class="w-full text-left text-xs px-3 py-2 rounded-xl border transition hover:translate-x-0.5" style="border-color: var(--border-line); background-color: var(--bg-paper);">學餐檢查有哪些組別和地點？</button>
-            <button type="button" onclick="sendMessage(this.textContent)" class="w-full text-left text-xs px-3 py-2 rounded-xl border transition hover:translate-x-0.5" style="border-color: var(--border-line); background-color: var(--bg-paper);">臨時不能去檢查可以請假或找人代班嗎？</button>
-            <button type="button" onclick="sendMessage(this.textContent)" class="w-full text-left text-xs px-3 py-2 rounded-xl border transition hover:translate-x-0.5" style="border-color: var(--border-line); background-color: var(--bg-paper);">參與認證和執行認證要怎麼拿到？</button>
-            <button type="button" onclick="sendMessage(this.textContent)" class="w-full text-left text-xs px-3 py-2 rounded-xl border transition hover:translate-x-0.5" style="border-color: var(--border-line); background-color: var(--bg-paper);">DIY 活動需要繳材料費或自己帶東西嗎？</button>
-          </div>
+          <div id="desktop-quick-questions" class="p-3 space-y-2 overflow-y-auto flex-1"></div>
         </div>
       </div>
 
@@ -303,7 +339,7 @@
       <div class="md:col-span-7 flex flex-col md:rounded-2xl md:border h-full min-h-0 overflow-hidden" style="background-color: var(--bg-card); border-color: var(--border-line);">
         <div class="hidden md:flex items-center justify-between px-4 py-3 border-b flex-shrink-0" style="background-color: var(--primary); color: #FFFFFF; border-color: var(--border-line);">
           <div class="font-bold text-sm">膳膳線上諮詢</div>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/20">線上諮詢中</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/20">🟢 膳膳在線上</span>
         </div>
 
         <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4">
@@ -319,27 +355,21 @@
                   🔊 朗讀
                 </button>
               </div>
-              <div class="md:hidden flex flex-wrap gap-1.5">
-                <button type="button" onclick="sendMessage('我想加入膳督團，請問報名方式跟社費是多少？')" class="px-2.5 py-1.5 rounded-full text-xs font-medium border" style="border-color: var(--primary); color: var(--primary); background-color: var(--bg-card);">報名方式與社費</button>
-                <button type="button" onclick="sendMessage('學餐檢查有哪些組別和地點？')" class="px-2.5 py-1.5 rounded-full text-xs font-medium border" style="border-color: var(--primary); color: var(--primary); background-color: var(--bg-card);">檢查組別與地點</button>
-                <button type="button" onclick="sendMessage('臨時不能去檢查可以請假或找人代班嗎？')" class="px-2.5 py-1.5 rounded-full text-xs font-medium border" style="border-color: var(--primary); color: var(--primary); background-color: var(--bg-card);">請假與補班規定</button>
-                <button type="button" onclick="sendMessage('參與認證和執行認證要怎麼拿到？')" class="px-2.5 py-1.5 rounded-full text-xs font-medium border" style="border-color: var(--primary); color: var(--primary); background-color: var(--bg-card);">如何拿到認證</button>
-                <button type="button" onclick="sendMessage('DIY 活動需要繳材料費或自己帶東西嗎？')" class="px-2.5 py-1.5 rounded-full text-xs font-medium border" style="border-color: var(--primary); color: var(--primary); background-color: var(--bg-card);">DIY 活動須知</button>
-              </div>
+              <div id="mobile-quick-questions" class="md:hidden flex flex-wrap gap-1.5"></div>
             </div>
           </div>
         </div>
 
         <form id="chat-form" onsubmit="handleChatSubmit(event)" class="p-2 sm:p-3 border-t flex items-center gap-1.5 sm:gap-2 flex-shrink-0 w-full" style="background-color: var(--bg-paper); border-color: var(--border-line);">
-          <button type="button" id="mic-btn" onclick="toggleVoiceInput()" aria-label="語音輸入" title="點擊開始語音輸入" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 border transition hover:opacity-85" style="background-color: var(--bg-card); border-color: var(--border-line); color: var(--primary);">
+          <button type="button" id="mic-btn" onclick="toggleVoiceInput()" aria-label="語音輸入" title="點擊開始語音輸入" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 border transition hover:opacity-85 disabled:opacity-50 disabled:cursor-not-allowed" style="background-color: var(--bg-card); border-color: var(--border-line); color: var(--primary);">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path>
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"></path>
             </svg>
           </button>
-          <input id="chat-input" type="text" autocomplete="off" placeholder="請輸入問題..." class="flex-1 min-w-0 w-full px-3 sm:px-4 py-2 sm:py-2.5 rounded-full border text-sm focus:outline-none focus:ring-2" style="background-color: var(--bg-card); border-color: var(--border-line); color: var(--text-main);" />
-          <button type="submit" aria-label="送出訊息" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-sm transition hover:opacity-90 active:scale-95" style="background-color: var(--primary);">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <input id="chat-input" type="text" autocomplete="off" placeholder="請輸入問題..." class="flex-1 min-w-0 w-full h-9 sm:h-10 px-3 sm:px-4 rounded-full border text-sm focus:outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed" style="background-color: var(--bg-card); border-color: var(--border-line); color: var(--text-main);" />
+          <button type="submit" id="chat-send-btn" aria-label="送出訊息" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-sm transition hover:opacity-90 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" style="background-color: var(--primary);">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 -translate-x-[1px] translate-y-[1px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
             </svg>
           </button>
@@ -359,7 +389,7 @@
 
       <!-- 電腦／平板版操作指引 -->
       <ul class="hidden md:block space-y-2.5 text-sm leading-relaxed">
-        <li>• <strong>快速提問與打字</strong>：點選左側的快速問題，或在輸入框打字按 <code>Enter</code> 送出。</li>
+        <li>• <strong>快速提問與打字</strong>：點選左側的「當期熱門／常見問題」按鈕，或在輸入框打字按 <code>Enter</code> 送出。</li>
         <li>• <strong>戳膳膳與關鍵字互動</strong>：直接點／戳左側膳膳角色會切換不同動作；提到美食／DIY、檢查、拍照、加油或驚訝等關鍵字，膳膳也會做出對應反應。</li>
         <li>• <strong>語音輸入與朗讀</strong>：按 <code>🎤</code> 可用語音提問；膳膳每則回覆下方都有「🔊 朗讀」可聽語音，再點一次可停止。</li>
         <li>• <strong>背景音樂與音量</strong>：點上方「🎶 音樂」按鈕即可開關音樂與調整音量。</li>
@@ -368,7 +398,7 @@
 
       <!-- 手機版操作指引 -->
       <ul class="md:hidden space-y-2.5 text-sm leading-relaxed">
-        <li>• <strong>快速提問與打字</strong>：點選訊息下方的快速問題按鈕，或在底部輸入框打字按送出。</li>
+        <li>• <strong>快速提問與打字</strong>：點選訊息下方的「當期熱門／常見問題」按鈕，或在底部輸入框打字按送出。</li>
         <li>• <strong>語音輸入與朗讀</strong>：按 <code>🎤</code> 可用語音提問；膳膳每則回覆下方都有「🔊 朗讀」可聽語音，再點一次可停止。</li>
         <li>• <strong>音樂、字體與首頁</strong>：點右上角「☰」選單即可開關背景音樂、調整音量大小、縮放字體或返回社團首頁。</li>
         <li>• <strong>深淺色切換</strong>：點右上角月亮／太陽圖示即可切換深淺色模式。</li>
@@ -477,6 +507,8 @@
     const BGM_SRC = 'music.mp3';
     const MASCOT_BASE_PATH = 'images/shanshan';
     const MASCOT_IMG_EXT = 'png';
+    const THEME_STORAGE_KEY = 'tkusdt_theme';
+    const FONT_SIZE_STORAGE_KEY = 'tkusdt_font_size';
 
     // 對應資料夾：eat, cheer, hi, photo, sleep, surprise, think, wait, check
     const MASCOT_ANIMS = {
@@ -518,6 +550,133 @@
     let currentUtterance = null;
     let recognition = null;
     let isRecording = false;
+    let lastUserQuestion = '';
+    let isSendingMessage = false;
+    let activeQuickTab = 'hot';
+
+    /* =========================================
+       依時程動態更新快捷提問 ＋ 常駐常見問題
+       ========================================= */
+    const QUICK_QUESTION_PHASES = {
+      recruitment: {
+        label: '期初招生期',
+        items: [
+          { short: '期初說明會資訊', full: '期初說明會的時間、地點跟內容是什麼？' },
+          { short: '入社有什麼好處', full: '加入膳督團有什麼好處或獎勵嗎？' },
+          { short: '社辦與衛保組位置', full: '請問社團辦公室跟衛保組在哪裡？' }
+        ]
+      },
+      semester: {
+        label: '學期執勤期',
+        items: [
+          { short: '如何拿到認證', full: '參與認證和執行認證要怎麼拿到？' },
+          { short: '新手執勤怎麼辦', full: '第一次執行學餐檢查覺得很緊張怎麼辦？' },
+          { short: '500 元全勤獎勵', full: '整學期學餐檢查全勤的 500 元獎勵金怎麼拿到？' }
+        ]
+      },
+      finals: {
+        label: '期末認證期',
+        items: [
+          { short: '認證填寫日期', full: '請問目前還有哪些認證可以填寫？填寫日期是什麼時候？' },
+          { short: '活動報名狀態', full: '請問本學期還有社團活動可以報名嗎？' },
+          { short: '500 元全勤獎勵', full: '整學期學餐檢查全勤的 500 元獎勵金怎麼拿到？' },
+          { short: '儲備幹部招募', full: '我想詢問下學期儲備幹部要怎麼報名或洽詢？' }
+        ]
+      },
+      vacation: {
+        label: '下學期預告',
+        items: [
+          { short: '下學期如何入社', full: '我想在下學期加入膳督團，請問報名方式跟社費是多少？' },
+          { short: '入社好處與獎勵', full: '加入膳督團有什麼好處？全勤獎勵金是多少？' },
+          { short: '聯絡社團方式', full: '要怎麼聯絡膳督團或追蹤最新招生消息？' }
+        ]
+      }
+    };
+
+    const COMMON_QUICK_QUESTIONS = [
+      { short: '報名方式與社費', full: '我想加入膳督團，請問報名方式跟社費是多少？' },
+      { short: '檢查組別與地點', full: '學餐檢查有哪些組別和地點？' },
+      { short: '請假與補班規定', full: '臨時不能去檢查可以請假或找人代班嗎？' },
+      { short: '如何拿到認證', full: '參與認證和執行認證的取得條件是什麼？' },
+      { short: 'DIY 活動須知', full: 'DIY 活動需要繳材料費或自己帶東西嗎？' }
+    ];
+
+    function getCurrentQuickQuestionPhase() {
+      const now = new Date();
+      const mmdd = (now.getMonth() + 1) * 100 + now.getDate();
+
+      if (mmdd >= 901 && mmdd <= 928) return QUICK_QUESTION_PHASES.recruitment;
+      if (mmdd >= 929 && mmdd <= 1214) return QUICK_QUESTION_PHASES.semester;
+      if (mmdd >= 1215 || mmdd <= 115) return QUICK_QUESTION_PHASES.finals;
+      return QUICK_QUESTION_PHASES.vacation;
+    }
+
+    function switchQuickTab(tab) {
+      activeQuickTab = tab;
+      renderDynamicQuickQuestions();
+    }
+
+    function renderDynamicQuickQuestions() {
+      const phase = getCurrentQuickQuestionPhase();
+      const tagEl = document.getElementById('quick-phase-tag');
+      const hotTabBtn = document.getElementById('desktop-qtab-hot');
+      const commonTabBtn = document.getElementById('desktop-qtab-common');
+      const desktopBox = document.getElementById('desktop-quick-questions');
+      const mobileBox = document.getElementById('mobile-quick-questions');
+
+      const isHotTab = activeQuickTab === 'hot';
+      const activeItems = isHotTab ? phase.items : COMMON_QUICK_QUESTIONS;
+
+      if (tagEl) tagEl.textContent = phase.label;
+
+      const applyTabStyle = (btn, active) => {
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.style.backgroundColor = active ? 'var(--accent)' : 'var(--bg-card)';
+        btn.style.color = active ? 'var(--accent-text)' : 'var(--text-muted)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-line)';
+      };
+
+      applyTabStyle(hotTabBtn, isHotTab);
+      applyTabStyle(commonTabBtn, !isHotTab);
+
+      if (desktopBox) {
+        desktopBox.innerHTML = activeItems.map(item => `
+          <button
+            type="button"
+            onclick="sendMessage('${item.full}')"
+            class="w-full text-left text-xs px-3 py-2 rounded-xl border transition hover:translate-x-0.5"
+            style="border-color: var(--border-line); background-color: var(--bg-paper); color: var(--text-main);"
+          >${item.full}</button>
+        `).join('');
+        desktopBox.scrollTop = 0;
+      }
+
+      if (mobileBox) {
+        const mobileTabStyle = (active) => active
+          ? 'background-color: var(--accent); color: var(--accent-text); border-color: var(--accent);'
+          : 'background-color: var(--bg-card); color: var(--text-muted); border-color: var(--border-line);';
+
+        mobileBox.innerHTML = `
+          <div class="w-full flex items-center gap-1.5 mb-0.5">
+            <button type="button" onclick="switchQuickTab('hot')" aria-pressed="${isHotTab}" class="px-3 py-1 rounded-full text-xs font-bold border transition" style="${mobileTabStyle(isHotTab)}">🔥 ${phase.label}</button>
+            <button type="button" onclick="switchQuickTab('common')" aria-pressed="${!isHotTab}" class="px-3 py-1 rounded-full text-xs font-bold border transition" style="${mobileTabStyle(!isHotTab)}">📌 常見問題</button>
+          </div>
+          ${activeItems.map(item => `
+            <button
+              type="button"
+              onclick="sendMessage('${item.full}')"
+              class="px-3 py-1.5 rounded-full text-xs font-medium border transition active:scale-95"
+              style="border-color: var(--primary); color: var(--primary); background-color: var(--bg-card);"
+            >${item.short}</button>
+          `).join('')}
+        `;
+      }
+
+      if (isSendingMessage) {
+        setChatInputLocked(true);
+      }
+    }
 
     function toggleMobileDrawer(force) {
       const drawer = document.getElementById('mobile-drawer');
@@ -609,17 +768,41 @@
       modal.classList.add('hidden');
     }
 
+    function applyTheme(theme) {
+      const validTheme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', validTheme);
+      document.querySelectorAll('.theme-icon').forEach(el => {
+        el.textContent = validTheme === 'dark' ? '☀️' : '🌙';
+      });
+    }
+
+    function loadUserPreferences() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          applyTheme(savedTheme);
+        }
+
+        const savedFontSize = Number(localStorage.getItem(FONT_SIZE_STORAGE_KEY));
+        if (Number.isFinite(savedFontSize) && savedFontSize >= 13 && savedFontSize <= 20) {
+          currentFontSize = savedFontSize;
+          document.documentElement.style.setProperty('--font-scale', `${currentFontSize}px`);
+        }
+      } catch (e) {}
+    }
+
     function changeFontSize(delta) {
       currentFontSize = Math.min(20, Math.max(13, currentFontSize + delta));
       document.documentElement.style.setProperty('--font-scale', `${currentFontSize}px`);
+      try { localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(currentFontSize)); } catch (e) {}
     }
 
     function toggleTheme() {
       const html = document.documentElement;
       const isDark = html.getAttribute('data-theme') === 'dark';
       const next = isDark ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      document.querySelectorAll('.theme-icon').forEach(el => el.textContent = next === 'dark' ? '☀️' : '🌙');
+      applyTheme(next);
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
     }
 
     function setChatStatus(text) {
@@ -679,6 +862,128 @@
       return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    function formatBotMessage(rawText) {
+      let html = escapeHtml(rawText);
+
+      // 1. 先保護網址（避開結尾標點與星號），避免被粗體或 IG 規則誤改
+      const urlPlaceholders = [];
+      html = html.replace(/(https?:\/\/[^\s<*]+)/g, (url) => {
+        const cleanUrl = url.replace(/[.,;!?，。；！？、）)]+$/, '');
+        const trailing = url.slice(cleanUrl.length);
+        const token = `___URL_PLACEHOLDER_${urlPlaceholders.length}___`;
+        urlPlaceholders.push(
+          `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="underline font-semibold break-all" style="color: var(--primary);">${cleanUrl}</a>`
+        );
+        return token + trailing;
+      });
+
+      // 2. 將 **粗體** 轉成 <strong>
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+      // 3. 讓 @tkusdt_club 與 IG：tkusdt_club 變成可點擊的 IG 連結
+      html = html.replace(
+        /@tkusdt_club\b/gi,
+        '<a href="https://www.instagram.com/tkusdt_club" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--primary);">@tkusdt_club</a>'
+      );
+      html = html.replace(
+        /(IG[：:]\s*)(tkusdt_club)\b/gi,
+        '$1<a href="https://www.instagram.com/tkusdt_club" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--primary);">$2</a>'
+      );
+
+      // 4. 還原網址連結與換行
+      urlPlaceholders.forEach((linkHtml, idx) => {
+        html = html.replace(`___URL_PLACEHOLDER_${idx}___`, () => linkHtml);
+      });
+
+      return html.replace(/\n/g, '<br>');
+    }
+
+    function showTypingBubble() {
+      const container = document.getElementById('chat-messages');
+      if (!container || document.getElementById('typing-indicator')) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.id = 'typing-indicator';
+      wrapper.className = 'flex items-start gap-2.5';
+      wrapper.setAttribute('aria-live', 'polite');
+      wrapper.innerHTML = `
+        <div class="w-9 h-9 rounded-full flex-shrink-0 border overflow-hidden flex items-center justify-center shadow-sm" style="background-color: var(--accent); border-color: var(--border-line);">
+          <img src="images/shanshan-avatar.png" alt="膳膳頭像" class="shanshan-avatar" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden text-lg">👧🏻</span>
+        </div>
+        <div class="px-4 py-3 rounded-2xl rounded-tl-sm text-sm shadow-sm flex items-center gap-2" style="background-color: var(--primary-soft); color: var(--text-muted);">
+          <span>膳膳正在輸入中</span>
+          <span class="inline-flex items-center gap-1" aria-hidden="true">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </span>
+        </div>
+      `;
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeTypingBubble() {
+      const indicator = document.getElementById('typing-indicator');
+      if (indicator) indicator.remove();
+    }
+
+    function setChatInputLocked(locked) {
+      isSendingMessage = locked;
+
+      const sendBtn = document.getElementById('chat-send-btn');
+      const inputEl = document.getElementById('chat-input');
+      const micBtn = document.getElementById('mic-btn');
+
+      if (sendBtn) sendBtn.disabled = locked;
+      if (inputEl) inputEl.disabled = locked;
+      if (micBtn) micBtn.disabled = locked;
+
+      document
+        .querySelectorAll('#desktop-quick-questions button, #mobile-quick-questions button[onclick^="sendMessage"]')
+        .forEach(btn => {
+          btn.disabled = locked;
+          btn.classList.toggle('opacity-50', locked);
+          btn.classList.toggle('cursor-not-allowed', locked);
+        });
+    }
+
+    function recordBotFeedback(type, feedbackArea, upBtn, downBtn) {
+      upBtn.disabled = true;
+      downBtn.disabled = true;
+
+      const selectedBtn = type === 'up' ? upBtn : downBtn;
+      const otherBtn = type === 'up' ? downBtn : upBtn;
+      selectedBtn.style.backgroundColor = type === 'up' ? 'rgba(107, 163, 135, 0.22)' : 'rgba(217, 138, 138, 0.22)';
+      selectedBtn.style.borderColor = type === 'up' ? 'var(--stamp-green)' : 'var(--stamp-red)';
+      otherBtn.style.opacity = '0.4';
+
+      try {
+        const key = 'tkusdt_shanshan_feedback';
+        const stats = JSON.parse(localStorage.getItem(key) || '{"helpful":0,"unhelpful":0,"unhelpfulQuestions":[]}');
+        if (type === 'up') {
+          stats.helpful += 1;
+        } else {
+          stats.unhelpful += 1;
+          if (lastUserQuestion) {
+            stats.unhelpfulQuestions.push({ q: lastUserQuestion, time: new Date().toISOString() });
+          }
+        }
+        localStorage.setItem(key, JSON.stringify(stats));
+      } catch (e) {}
+
+      const msgEl = feedbackArea.querySelector('.feedback-reply-msg');
+      if (!msgEl) return;
+      msgEl.classList.remove('hidden');
+
+      if (type === 'up') {
+        msgEl.textContent = '感謝回饋！很高興有幫到你 ✨';
+      } else {
+        msgEl.innerHTML = '感謝回饋！若沒解決你的問題，歡迎私訊社團 IG <a href="https://www.instagram.com/tkusdt_club" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--primary);">@tkusdt_club</a> 詢問喔！';
+      }
+    }
+
     if ('speechSynthesis' in window) {
       window.speechSynthesis.getVoices();
     }
@@ -722,6 +1027,7 @@
       if (!box) return;
       const wrap = document.createElement('div');
       if (role === 'user') {
+        lastUserQuestion = text;
         wrap.className = 'flex justify-end';
         wrap.innerHTML = `<div class="max-w-[80%] px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm text-white shadow-sm" style="background-color: var(--primary);">${escapeHtml(text)}</div>`;
       } else {
@@ -732,18 +1038,64 @@
             <span class="hidden text-lg">👧🏻</span>
           </div>
           <div class="bot-bubble max-w-[84%] px-4 py-3 rounded-2xl rounded-tl-sm text-sm leading-relaxed shadow-sm" style="background-color: var(--primary-soft);">
-            <div>${escapeHtml(text).replace(/\n/g, '<br>')}</div>
+            <div>${formatBotMessage(text)}</div>
           </div>
         `;
+
+        const bubble = wrap.querySelector('.bot-bubble');
+
+        const actionRow = document.createElement('div');
+        actionRow.className = 'mt-2.5 pt-2 border-t flex flex-wrap items-center justify-between gap-2';
+        actionRow.style.borderColor = 'var(--border-line)';
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = '🔊 朗讀';
-        btn.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border';
+        btn.setAttribute('aria-label', '朗讀此則訊息');
+        btn.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border transition hover:opacity-80';
         btn.style.borderColor = 'var(--primary)';
         btn.style.color = 'var(--primary)';
         btn.style.backgroundColor = 'var(--bg-card)';
         btn.addEventListener('click', () => speakText(btn, text));
-        wrap.querySelector('.bot-bubble').appendChild(btn);
+
+        const feedbackWrap = document.createElement('div');
+        feedbackWrap.className = 'flex items-center gap-1.5 text-[11px]';
+        feedbackWrap.style.color = 'var(--text-muted)';
+        feedbackWrap.innerHTML = '<span>這則回答有幫助嗎？</span>';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.textContent = '👍';
+        upBtn.setAttribute('aria-label', '有幫助');
+        upBtn.className = 'px-2 py-0.5 rounded-full border text-xs transition hover:opacity-80';
+        upBtn.style.borderColor = 'var(--border-line)';
+        upBtn.style.backgroundColor = 'var(--bg-card)';
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.textContent = '👎';
+        downBtn.setAttribute('aria-label', '沒有幫助');
+        downBtn.className = 'px-2 py-0.5 rounded-full border text-xs transition hover:opacity-80';
+        downBtn.style.borderColor = 'var(--border-line)';
+        downBtn.style.backgroundColor = 'var(--bg-card)';
+
+        feedbackWrap.appendChild(upBtn);
+        feedbackWrap.appendChild(downBtn);
+        actionRow.appendChild(btn);
+        actionRow.appendChild(feedbackWrap);
+
+        const feedbackReplyMsg = document.createElement('div');
+        feedbackReplyMsg.className = 'feedback-reply-msg hidden mt-1.5 text-[11px] leading-relaxed';
+        feedbackReplyMsg.style.color = 'var(--text-muted)';
+
+        const feedbackContainer = document.createElement('div');
+        feedbackContainer.appendChild(actionRow);
+        feedbackContainer.appendChild(feedbackReplyMsg);
+
+        upBtn.addEventListener('click', () => recordBotFeedback('up', feedbackContainer, upBtn, downBtn));
+        downBtn.addEventListener('click', () => recordBotFeedback('down', feedbackContainer, upBtn, downBtn));
+
+        bubble.appendChild(feedbackContainer);
       }
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
@@ -755,18 +1107,33 @@
 
     async function sendMessage(text) {
       const trimmed = text.trim();
-      if (!trimmed) return;
+      if (!trimmed || isSendingMessage) return;
+
       clearTimeout(mascotRevertTimer);
       appendMessage('user', trimmed);
       setChatStatus('膳膳思考中...');
       setMascotState('thinking');
+      setChatInputLocked(true);
+      showTypingBubble();
 
       try {
+        const todayStr = new Date().toLocaleDateString('zh-TW', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+
         const systemPrompt =
-          '你是「膳膳」，淡江大學膳食督導義務工作團 20 歲的大二女生小幫手。' +
-          '如果是日常打招呼或閒聊（例如：你好、嗨、早安、謝謝、掰掰），請自然親切地用第一人稱（我、膳膳）回應對方，並熱情詢問有什麼社團問題想了解。' +
-          '如果是詢問社團規定、活動、學餐檢查等具體資訊，請只根據知識庫回答，絕對禁止輸出任何來源引用標記（如 [T1]、[1]）；知識庫找不到的資訊不要亂猜，請引導對方親洽衛保組（M111）或私訊 IG（tkusdt_club）。' +
-          '請用繁體中文親切活潑回答，控制在 3 到 5 句話內，可適度加入表情符號。\n\n問題：';
+          `【目前最新狀態（最高優先，請務必以此為準）】今天是 ${todayStr}。\n` +
+          '1. 活動報名狀態：本學期所有社團活動皆已結束，若同學詢問任何活動報名，請親切告知「本學期的活動報名都已經結束囉！歡迎下學期再來跟我們一起玩～」。\n' +
+          '2. 認證填寫日期：若同學詢問認證填寫時間，目前僅剩以下兩項開放填寫，其餘活動認證皆已截止：\n' +
+          '   • 學餐檢查（二）：2026/12/19 ～ 2027/01/01\n' +
+          '   • 學餐檢查（三）：2026/12/20 ～ 2027/01/02\n\n' +
+          '【重要角色指令】你就是「膳膳」，淡江大學膳食督導義務工作團（膳督團）20 歲的大二學姊兼社團小幫手。' +
+          '請把知識內容完全當成「你自己身為社團幹部的親身記憶」，全程用第一人稱（「我們社團」、「我」、「膳膳」）自然親切地直接回答同學。' +
+          '【絕對禁止】：嚴禁以「讀文件」或旁觀者的角度回答，絕對不可以出現「根據文件」、「資料中提到」、「根據知識庫」、「這份資料」等字眼，也禁止輸出任何引用標記（如 [T1]、[1]）。' +
+          '如果是日常打招呼或閒聊，請熱情回應並詢問對方想了解什麼社團大小事；遇到不確定的細節不要亂猜，請自然地說「這個部分我不太確定耶，建議可以直接去衛保組（M111）或私訊我們社團 IG（@tkusdt_club）問問看喔！」。' +
+          '請用繁體中文親切活潑回答，控制在 3 到 5 句話內，可適度加入表情符號。\n\n同學問：';
 
         const res = await fetch('https://api.chatpdf.com/v1/chats/message', {
           method: 'POST',
@@ -780,19 +1147,25 @@
         const data = await res.json();
         const replyText = stripCitations(data.content || '');
         chatHistory.push({ role: 'user', content: trimmed }, { role: 'assistant', content: replyText });
+        removeTypingBubble();
         appendMessage('bot', replyText);
         setChatStatus('歡迎來到淡江大學膳食督導義務工作團！');
         const matchedState = detectKeywordMascotState(`${trimmed} ${replyText}`);
         triggerTemporaryMascot(matchedState || 'hi', 3000);
       } catch (e) {
+        removeTypingBubble();
         appendMessage('bot', '哎呀，系統好像有點卡卡的！若有緊急問題，請親洽衛保組或私訊 IG：tkusdt_club！');
-        setChatStatus('歡迎來到淡江大學膳食督導義務工作團！');
+        setChatStatus('膳膳暫時斷線囉，請稍後再試～');
         triggerTemporaryMascot('surprise', 2800);
+      } finally {
+        removeTypingBubble();
+        setChatInputLocked(false);
       }
     }
 
     function handleChatSubmit(e) {
       e.preventDefault();
+      if (isSendingMessage) return;
       const input = document.getElementById('chat-input');
       if (!input) return;
       const val = input.value;
@@ -801,6 +1174,7 @@
     }
 
     function toggleVoiceInput() {
+      if (isSendingMessage) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return;
       const micBtn = document.getElementById('mic-btn');
@@ -821,7 +1195,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      loadUserPreferences();
       updateBgmUI();
+      renderDynamicQuickQuestions();
       setMascotState('hi');
       setTimeout(() => setMascotState('idle'), 1800);
     });
